@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>SocialFlow</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#f8fafc;font-family:Arial,sans-serif;padding:24px 16px}
+main{max-width:650px;margin:auto}
+h1{font-size:30px;margin-bottom:5px}
+.sub{color:#aab6c8;margin-top:0}
+.card{background:#1c293b;padding:20px;border-radius:16px;margin-top:20px}
+label{display:block;font-weight:bold;margin:16px 0 8px}
+input,textarea,button{width:100%;padding:13px;border-radius:9px;border:1px solid #46546a;font:inherit}
+input,textarea{background:#101827;color:white}
+textarea{min-height:110px;resize:vertical}
+.platform{display:flex;align-items:center;gap:10px;margin:13px 0}
+.platform input{width:auto}
+.platform label{margin:0;font-weight:normal}
+button{background:#38bdf8;color:#082032;border:0;font-weight:bold;margin-top:18px}
+.note{color:#aab6c8;font-size:13px;line-height:1.5}
+#status{color:#86efac;line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+<h1>SocialFlow 🚀</h1>
+<p class="sub">One video. Multiple social platforms.</p>
+
+<section class="card">
+<h2>Create a post</h2>
+
+<label for="video">Choose your video</label>
+<input type="file" id="video" accept="video/*">
+
+<label for="caption">Post caption</label>
+<textarea id="caption" placeholder="Write your caption here..."></textarea>
+
+<h3>Select platforms</h3>
+<div class="platform"><input type="checkbox" id="tiktok" checked><label for="tiktok">TikTok</label></div>
+<div class="platform"><input type="checkbox" id="instagram" checked><label for="instagram">Instagram Reels</label></div>
+<div class="platform"><input type="checkbox" id="facebook"><label for="facebook">Facebook Reels</label></div>
+
+<label for="schedule">Schedule date and time</label>
+<input type="datetime-local" id="schedule">
+
+<button onclick="savePost()">Save publishing plan</button>
+<p id="status"></p>
+</section>
+
+<section class="card">
+<h2>Your publishing plans</h2>
+<div id="plans">No plans saved yet.</div>
+<p class="note">This is the first prototype. Saving a plan does not publish your video yet. We'll connect cloud storage and official platform publishing APIs in later steps.</p>
+</section>
+</main>
+
+<script>
+function savePost(){
+const video=document.getElementById('video').files[0];
+const caption=document.getElementById('caption').value.trim();
+const platforms=['tiktok','instagram','facebook']
+.filter(id=>document.getElementById(id).checked)
+.map(id=>document.querySelector('label[for="'+id+'"]').textContent);
+const schedule=document.getElementById('schedule').value;
+
+if(!video){alert('Please choose a video first.');return;}
+if(!platforms.length){alert('Choose at least one platform.');return;}
+
+const post={name:video.name,caption,platforms,schedule};
+const posts=JSON.parse(localStorage.getItem('socialflow_posts')||'[]');
+posts.push(post);
+localStorage.setItem('socialflow_posts',JSON.stringify(posts));
+document.getElementById('status').textContent='Publishing plan saved on this device!';
+showPosts();
+}
+function showPosts(){
+const posts=JSON.parse(localStorage.getItem('socialflow_posts')||'[]');
+document.getElementById('plans').innerHTML=posts.length
+?posts.map(p=>'<div style="border-top:1px solid #46546a;padding:12px 0"><b>'+escapeText(p.name)+'</b><p>'+escapeText(p.caption)+'</p><small>'+escapeText(p.platforms.join(', '))+'<br>'+escapeText(p.schedule||'Not scheduled')+'</small></div>').join('')
+:'No plans saved yet.';
+}
+function escapeText(s){
+return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+showPosts();
+</script>
+</body>
+</html>
